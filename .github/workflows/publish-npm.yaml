@@ -81,6 +81,16 @@ jobs:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
+      # Artifact upload/download does not preserve Unix executable bits.
+      # Restore them before `npm publish`, otherwise the tarball contains
+      # 0644 binaries and `spawn ... EACCES` on install.
+      - name: Restore executable bits
+        run: |
+          chmod +x packaging/buf-unicode/bin/buf-unicode
+          chmod +x packaging/buf-unicode/bin/buf-unicode-linux-x64
+          chmod +x packaging/buf-unicode/bin/buf-unicode-linux-arm64
+          ls -l packaging/buf-unicode/bin
+
       - name: Publish to npm
         working-directory: packaging/buf-unicode
         run: npm publish --access public --tag latest --provenance

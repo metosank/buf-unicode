@@ -1,6 +1,6 @@
 {
   "name": "@metosank/buf-unicode",
-  "version": "1.75.0-unicode.3",
+  "version": "1.75.0-unicode.4",
   "description": "Unofficial fork of the buf CLI with non-ASCII identifier support. Linux x64/ARM64 and Windows x64. AI-assisted, use with caution.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/metosank/buf-unicode",
