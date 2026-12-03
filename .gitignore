@@ -38,4 +38,6 @@
 /private/pkg/storage/storageos/tmp/
 
 # Unicode fork build output
-/packaging/buf-unicode/bin/
+/packaging/buf-unicode/bin/buf-unicode-linux-x64
+/packaging/buf-unicode/bin/buf-unicode-linux-arm64
+/packaging/buf-unicode/bin/buf-unicode-windows-x64.exe

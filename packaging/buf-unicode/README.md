@@ -12,8 +12,8 @@
 > **Non-standard Protobuf:** these `.proto` files are not valid for stock
 > `protoc`, stock `buf`, Buf Schema Registry, or other language generators.
 >
-> **Platform:** Linux x64 only for now. The npm package is marked
-> `"os": ["linux"]`, `"cpu": ["x64"]`.
+> **Platforms:** Linux x64, Linux ARM64, and Windows x64. The package bundles
+> all three binaries and selects one at runtime. macOS is not supported yet.
 
 ## What changed
 
@@ -40,7 +40,8 @@ npx buf-unicode generate
 ```
 
 The binary is installed as `buf-unicode` (not `buf`) so it does not silently
-shadow the official `buf` CLI.
+shadow the official `buf` CLI. Supported platforms: Linux x64, Linux ARM64, and
+Windows x64. macOS is not supported yet.
 
 ## License
 

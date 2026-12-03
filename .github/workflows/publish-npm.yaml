@@ -35,9 +35,14 @@ jobs:
         run: |
           go mod edit -replace github.com/bufbuild/protocompile=./protocompile-unicode
           mkdir -p packaging/buf-unicode/bin
-          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
-            -o packaging/buf-unicode/bin/buf-unicode ./cmd/buf
-          chmod +x packaging/buf-unicode/bin/buf-unicode
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" \
+            -o packaging/buf-unicode/bin/buf-unicode-linux-x64 ./cmd/buf
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" \
+            -o packaging/buf-unicode/bin/buf-unicode-linux-arm64 ./cmd/buf
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" \
+            -o packaging/buf-unicode/bin/buf-unicode-windows-x64.exe ./cmd/buf
+          chmod +x packaging/buf-unicode/bin/buf-unicode-linux-x64 \
+            packaging/buf-unicode/bin/buf-unicode-linux-arm64
           ./packaging/buf-unicode/bin/buf-unicode --version
 
       - name: Verify Unicode identifiers
@@ -46,6 +51,9 @@ jobs:
           printf 'syntax = "proto3";\nmessage 题目 { string 编号 = 1; }\n' > "$tmp/题目.proto"
           (cd "$tmp" && "$GITHUB_WORKSPACE/packaging/buf-unicode/bin/buf-unicode" build -o image.bin .)
           test -s "$tmp/image.bin"
+          file packaging/buf-unicode/bin/buf-unicode-linux-x64
+          file packaging/buf-unicode/bin/buf-unicode-linux-arm64
+          file packaging/buf-unicode/bin/buf-unicode-windows-x64.exe
 
       - name: Upload npm package
         uses: actions/upload-artifact@v7
@@ -75,4 +83,4 @@ jobs:
 
       - name: Publish to npm
         working-directory: packaging/buf-unicode
-        run: npm publish --access public --tag unicode --provenance
+        run: npm publish --access public --tag latest --provenance

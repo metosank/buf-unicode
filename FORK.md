@@ -32,13 +32,13 @@ go mod edit -replace github.com/bufbuild/protocompile=./protocompile-unicode
   files using them are not valid for stock `protoc`, stock `buf`, the Buf
   Schema Registry, or other language generators.
 - Only use this with the matching Unicode-aware runtime and toolchain.
-- The initial npm package supports **Linux x64 only**.
+- The npm package supports **Linux x64, Linux ARM64, and Windows x64**.
 
 ## Publishing
 
 `.github/workflows/publish-npm.yaml` is designed for npm trusted publishing.
 The publish job only runs when the `publish` workflow input is set to `true`.
-It publishes the package in `packaging/buf-unicode` with the `unicode` dist-tag.
+It publishes the package in `packaging/buf-unicode` with the `latest` dist-tag.
 
 ## License
 
