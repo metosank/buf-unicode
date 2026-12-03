@@ -1,0 +1,15 @@
+This package is an unofficial fork of the buf CLI 1.75.0
+(https://github.com/bufbuild/buf), licensed under Apache-2.0.
+
+It includes code from bufbuild/protocompile
+(https://github.com/bufbuild/protocompile), also licensed under Apache-2.0.
+
+Modification: `RequireASCIIIdent` is set to `false` in the experimental parser
+so that non-ASCII (Unicode) identifiers are accepted in .proto files.
+
+This package is not affiliated with, endorsed by, or supported by Buf
+Technologies, Inc. "Buf" is a trademark of its respective owner. The package is
+distributed under the Apache License 2.0 without any warranty.
+
+The modification and packaging were produced with substantial AI assistance.
+Use at your own risk.

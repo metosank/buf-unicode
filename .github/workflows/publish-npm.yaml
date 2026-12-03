@@ -1,102 +1,78 @@
-# NOTE: This filename is hardcoded in our trusted publishing setup on npmjs.com;
-# do not change this filename without updating it there as well.
-name: Publish to npm
+# NOTE: This filename is hardcoded in the npm trusted publishing setup for
+# @metosank/buf-unicode; do not rename it without updating npm.
+name: Publish buf-unicode
+
 on:
-  # Triggers on pull requests to verify packaging-related changes with smoke tests.
-  # Below, we filter to make sure not to run on the release PR itself where it
-  # would fail since the release binaries aren't ready yet.
-  pull_request:
-    paths:
-      - 'packaging/npm/**'
-      - '.github/workflows/publish-npm.yaml'
   workflow_dispatch:
-  release:
-    types: [published]
+    inputs:
+      publish:
+        description: "Publish @metosank/buf-unicode to npm"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || !startsWith(github.event.pull_request.head.ref, 'release')
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: packaging/npm
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+
+      - name: Check out patched protocompile
+        uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          repository: metosank/protocompile-unicode
+          ref: unicode
+          path: protocompile-unicode
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-go@v5
         with:
-          node-version: 24
+          go-version: "1.27.x"
+          cache: true
 
-      - run: bash scripts/generate_packages.bash
+      - name: Build patched buf
+        run: |
+          go mod edit -replace github.com/bufbuild/protocompile=./protocompile-unicode
+          mkdir -p packaging/buf-unicode/bin
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+            -o packaging/buf-unicode/bin/buf-unicode ./cmd/buf
+          chmod +x packaging/buf-unicode/bin/buf-unicode
+          ./packaging/buf-unicode/bin/buf-unicode --version
 
-      - uses: actions/upload-artifact@v7
+      - name: Verify Unicode identifiers
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'syntax = "proto3";\nmessage 题目 { string 编号 = 1; }\n' > "$tmp/题目.proto"
+          (cd "$tmp" && "$GITHUB_WORKSPACE/packaging/buf-unicode/bin/buf-unicode" build -o image.bin .)
+          test -s "$tmp/image.bin"
+
+      - name: Upload npm package
+        uses: actions/upload-artifact@v4
         with:
-          name: npm-packages
-          path: packaging/npm/dist/
-
-  smoke-test:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - ubuntu-24.04-arm
-          - macos-latest
-          - macos-15-intel
-          - windows-latest
-          - windows-11-arm
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-        working-directory: packaging/npm
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: npm-packages
-          path: packaging/npm/dist/
-
-      - run: bash scripts/smoke_test.bash
+          name: buf-unicode-npm-package
+          path: packaging/buf-unicode
 
   publish:
-    if: github.event_name == 'release'
-    needs: smoke-test
+    if: ${{ inputs.publish }}
+    needs: build
     runs-on: ubuntu-latest
-    environment: npm-release
     permissions:
       contents: read
-      id-token: write
-    defaults:
-      run:
-        working-directory: packaging/npm
+      id-token: write # npm trusted publishing
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v4
         with:
-          name: npm-packages
-          path: packaging/npm/dist/
+          name: buf-unicode-npm-package
+          path: packaging/buf-unicode
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
-          node-version: 24
 
-      - run: bash scripts/publish.bash
+      - name: Publish to npm
+        working-directory: packaging/buf-unicode
+        run: npm publish --access public --tag unicode --provenance

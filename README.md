@@ -1,3 +1,16 @@
+> **Unofficial Unicode fork of bufbuild/buf.**
+>
+> This fork builds a `buf` binary that accepts non-ASCII (Unicode) identifiers
+> in `.proto` files. It is intended only for the `metosank` Unicode Protobuf
+> toolchain and is **not affiliated with or endorsed by Buf Technologies, Inc.**
+>
+> This work is **AI-assisted**; review it before relying on it in production.
+> Non-ASCII identifiers are a non-standard extension and are not compatible with
+> stock `protoc`, stock `buf`, the Buf Schema Registry, or other language
+> generators.
+>
+> See [FORK.md](./FORK.md) for details.
+
 ![The Buf logo](https://raw.githubusercontent.com/bufbuild/buf/main/.github/buf-logo.svg)
 
 # Buf
