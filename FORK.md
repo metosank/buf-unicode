@@ -37,8 +37,11 @@ go mod edit -replace github.com/bufbuild/protocompile=./protocompile-unicode
 ## Publishing
 
 `.github/workflows/publish-npm.yaml` is designed for npm trusted publishing.
-The publish job only runs when the `publish` workflow input is set to `true`.
-It publishes the package in `packaging/buf-unicode` with the `latest` dist-tag.
+The publish job runs automatically when a tag matching `v*-unicode.*` is pushed,
+or manually when the `publish` workflow input is set to `true`. The tag must
+match the version in `packaging/buf-unicode/package.json`, for example
+`v1.75.0-unicode.4`. It publishes the package in `packaging/buf-unicode` with
+the `latest` dist-tag.
 
 ## License
 
